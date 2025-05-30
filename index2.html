@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Summarization Platform</title>
+    <link rel="stylesheet" href="style.css"> <!-- Link to CSS -->
+    <style>
+        /* Basic Styling for the forms and other content */
+        .form-container {
+            display: none;
+            margin: 20px auto;
+            max-width: 400px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            background-color: #f9f9f9;
+        }
+
+        .form-container input[type="text"],
+        .form-container input[type="password"],
+        .form-container input[type="email"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .form-container button {
+            width: 100%;
+            padding: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .form-container button:hover {
+            background-color: #45a049;
+        }
+
+        .form-container h2 {
+            text-align: center;
+        }
+
+        .menu ul li a {
+            color: #f5ecec;
+            text-decoration: none;
+            padding: 10px 20px;
+            display: block;
+        }
+
+        /* Active form display */
+        .active-form {
+            display: block;
+        }
+
+        .form-switch {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .form-switch a {
+            color: #4CAF50;
+            text-decoration: none;
+        }
+
+        .form-switch a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="logo">
+            <h2>SmartSummaries</h2>
+        </div>
+        <div class="menu">
+            <ul>
+                <li><a href="#" onclick="loadPage('home')">HOME</a></li> <!-- Home -->
+                <li><a href="#" onclick="loadPage('text')">TEXT SUMMARY</a></li> <!-- Text Summarization -->
+                <li><a href="#" onclick="loadPage('video')">VIDEO SUMMARY</a></li> <!-- Video Summarization -->
+                <li><a href="#" onclick="loadPage('audio')">AUDIO SUMMARY</a></li> <!-- Audio Summarization -->
+                <li><a href="#" onclick="loadPage('pdf')">PDF SUMMARY</a></li> <!-- PDF Summarization -->
+                <li><a href="#" onclick="toggleForm('login')">LOGIN</a></li> <!-- Login -->
+                <li><a href="#" onclick="toggleForm('signup')">SIGN UP</a></li> <!-- Sign Up -->
+            </ul>
+        </div>
+    </div>
+
+    <div class="content" id="main-content">
+        <!-- The content will be dynamically loaded here -->
+        <h1>AI-Powered <br><span>Summarization</span> System</h1>
+        <p>Summarize Text, Videos, PDFs, and Audio with AI in seconds.</p>
+    </div>
+
+    <div class="iframe-container" id="iframe-container" style="display:none;">
+        <!-- The iframe will be displayed when the user clicks a link -->
+    </div>
+
+    <!-- Login Form -->
+    <div class="form-container" id="login-form">
+        <h2>Login</h2>
+        <form onsubmit="return handleLogin(event)">
+            <input type="email" id="login-email" placeholder="Email" required>
+            <input type="password" id="login-password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+        <div class="form-switch">
+            <p>Don't have an account? <a href="#" onclick="toggleForm('signup')">Sign Up</a></p>
+            <p><a href="#" onclick="toggleForm('forgot-password')">Forgot Password?</a></p>
+        </div>
+    </div>
+
+    <!-- Signup Form -->
+    <div class="form-container" id="signup-form">
+        <h2>Sign Up</h2>
+        <form onsubmit="return handleSignup(event)">
+            <input type="text" id="signup-username" placeholder="Username" required>
+            <input type="email" id="signup-email" placeholder="Email" required>
+            <input type="password" id="signup-password" placeholder="Password" required>
+            <button type="submit">Sign Up</button>
+        </form>
+        <div class="form-switch">
+            <p>Already have an account? <a href="#" onclick="toggleForm('login')">Login</a></p>
+        </div>
+    </div>
+
+    <!-- Forgot Password Form -->
+    <div class="form-container" id="forgot-password-form">
+        <h2>Forgot Password</h2>
+        <form onsubmit="return handlePasswordReset(event)">
+            <input type="email" id="reset-email" placeholder="Enter your email" required>
+            <button type="submit">Reset Password</button>
+        </form>
+        <div class="form-switch">
+            <p>Remember your password? <a href="#" onclick="toggleForm('login')">Login</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Simulating a simple database (In real life, you should use a backend for this)
+        let users = [];
+
+        // Function to load the Streamlit app inside an iframe
+        function loadPage(page) {
+            const content = document.getElementById('main-content');
+            const iframeContainer = document.getElementById('iframe-container');
+
+            // Hide the main content when loading an iframe
+            content.style.display = 'none';
+            iframeContainer.style.display = 'block';
+
+            // Clear any existing iframe content
+            iframeContainer.innerHTML = '';
+
+            let iframe;
+            
+            // Dynamically set the iframe source based on the page clicked
+            if(page === 'home') {
+                content.style.display = 'block'; // Show main content when 'Home' is clicked
+                iframeContainer.style.display = 'none'; // Hide iframe container
+            } else {
+                iframe = document.createElement('iframe');
+                iframe.style.width = '100%';
+                iframe.style.height = '80vh'; // Adjust height to fit the iframe properly
+                iframe.style.border = 'none';
+
+                if(page === 'text') {
+                    iframe.src = 'http://localhost:8501'; // Text summary Streamlit app
+                } else if(page === 'video') {
+                    iframe.src = 'http://localhost:8502'; // Video summary Streamlit app
+                } else if(page === 'audio') {
+                    iframe.src = 'http://localhost:8503'; // Audio summary Streamlit app
+                } else if(page === 'pdf') {
+                    iframe.src = 'http://localhost:8504'; // PDF summary Streamlit app
+                }
+                
+                // Add the iframe to the iframe container
+                iframeContainer.appendChild(iframe);
+            }
+
+            // Hide forms when loading a new page
+            document.getElementById('login-form').classList.remove('active-form');
+            document.getElementById('signup-form').classList.remove('active-form');
+            document.getElementById('forgot-password-form').classList.remove('active-form');
+        }
+
+        // Function to toggle login, signup, and forgot password forms
+        function toggleForm(formType) {
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const forgotPasswordForm = document.getElementById('forgot-password-form');
+
+            // Hide all forms initially
+            loginForm.classList.remove('active-form');
+            signupForm.classList.remove('active-form');
+            forgotPasswordForm.classList.remove('active-form');
+
+            // Show the relevant form
+            if (formType === 'login') {
+                loginForm.classList.add('active-form');
+            } else if (formType === 'signup') {
+                signupForm.classList.add('active-form');
+            } else if (formType === 'forgot-password') {
+                forgotPasswordForm.classList.add('active-form');
+            }
+        }
+
+        // Handle login form submission
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                alert('Login successful!');
+                // Redirect or perform other actions after login
+            } else {
+                alert('Invalid credentials. Please sign up first.');
+            }
+        }
+
+        // Handle signup form submission
+        function handleSignup(event) {
+            event.preventDefault();
+            const username = document.getElementById('signup-username').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+
+            const user = { username, email, password };
+            users.push(user);
+            alert('Signup successful! You can now log in.');
+            toggleForm('login'); // Switch to login form after successful signup
+        }
+
+        // Handle password reset form submission
+        function handlePasswordReset(event) {
+            event.preventDefault();
+            const email = document.getElementById('reset-email').value;
+
+            // Check if the email exists in the database (users array)
+            const user = users.find(u => u.email === email);
+            if (user) {
+                alert('Password reset instructions sent to your email!');
+                // In a real app, this would involve sending a reset email
+                toggleForm('login'); // Return to the login form after password reset
+            } else {
+                alert('Email not found. Please check the email address.');
+            }
+        }
+    </script>
+
+</body>
+</html>
