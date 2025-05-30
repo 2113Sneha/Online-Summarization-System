@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Summarization Platform</title>
+    <link rel="stylesheet" href="style.css"> <!-- Link to CSS -->
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="logo">
+            <h2>SmartSummaries</h2>
+        </div>
+        <div class="menu">
+            <ul>
+                <li><a href="#" onclick="loadPage('home')">HOME</a></li> <!-- Home -->
+                <li><a href="#" onclick="loadPage('text')">TEXT SUMMARY</a></li> <!-- Text Summarization -->
+                <li><a href="#" onclick="loadPage('video')">VIDEO SUMMARY</a></li> <!-- Video Summarization -->
+                <li><a href="#" onclick="loadPage('audio')">AUDIO SUMMARY</a></li> <!-- Audio Summarization -->
+                <li><a href="#" onclick="loadPage('pdf')">PDF SUMMARY</a></li> <!-- PDF Summarization -->
+            </ul>
+        </div>
+    </div>
+
+    <div class="content" id="main-content">
+        <!-- The content will be dynamically loaded here -->
+        <h1>AI-Powered <br><span>Summarization</span> System</h1>
+        <p>Summarize Text, Videos, PDFs, and Audio with AI in seconds.</p>
+    </div>
+
+    <div class="iframe-container" id="iframe-container" style="display:none;">
+        <!-- The iframe will be displayed when the user clicks a link -->
+    </div>
+
+    <script>
+        // Function to load the Streamlit app inside an iframe
+        function loadPage(page) {
+            const content = document.getElementById('main-content');
+            const iframeContainer = document.getElementById('iframe-container');
+
+            // Hide the main content when loading an iframe
+            content.style.display = 'none';
+            iframeContainer.style.display = 'block';
+
+            // Clear any existing iframe content
+            iframeContainer.innerHTML = '';
+
+            let iframe;
+            
+            // Dynamically set the iframe source based on the page clicked
+            if(page === 'home') {
+                content.style.display = 'block'; // Show main content when 'Home' is clicked
+                iframeContainer.style.display = 'none'; // Hide iframe container
+            } else {
+                iframe = document.createElement('iframe');
+                iframe.style.width = '100%';
+                iframe.style.height = '80vh'; // Adjust height to fit the iframe properly
+                iframe.style.border = 'none';
+
+                if(page === 'text') {
+                    iframe.src = 'http://localhost:8501'; // Text summary Streamlit app
+                } else if(page === 'video') {
+                    iframe.src = 'http://localhost:8502'; // Video summary Streamlit app
+                } else if(page === 'audio') {
+                    iframe.src = 'http://localhost:8503'; // Audio summary Streamlit app
+                } else if(page === 'pdf') {
+                    iframe.src = 'http://localhost:8504'; // PDF summary Streamlit app
+                }
+                
+                // Add the iframe to the iframe container
+                iframeContainer.appendChild(iframe);
+            }
+        }
+    </script>
+
+</body>
+</html>
